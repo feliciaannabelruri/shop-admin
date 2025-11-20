@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produk - Admin Toko Furniture</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>🏪 Toko Furniture</h2>
+            </div>
+            <nav class="menu">
+                <a href="/" class="menu-item">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="/products" class="menu-item active">
+                    <span>📦</span> Produk
+                </a>
+                <a href="/purchases" class="menu-item">
+                    <span>🛒</span> Pembelian
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1>Daftar Produk</h1>
+                <p class="subtitle">Kelola produk furniture Anda</p>
+            </header>
+
+            <!-- Products Grid -->
+            <div class="products-grid">
+                <% products.forEach(product => { %>
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/assets/<%= product.gambar %>" alt="<%= product.nama_produk %>">
+                            <% if (product.jumlah_stock < 20) { %>
+                                <span class="badge-overlay danger">Stock Rendah</span>
+                            <% } else { %>
+                                <span class="badge-overlay success">Tersedia</span>
+                            <% } %>
+                        </div>
+                        <div class="product-info">
+                            <h3><%= product.nama_produk %></h3>
+                            <p class="product-category"><%= product.kategori %></p>
+                            <p class="product-description"><%= product.deskripsi %></p>
+                            <div class="product-footer">
+                                <div class="product-price">
+                                    <span class="price-label">Harga:</span>
+                                    <span class="price-value">Rp <%= product.harga.toLocaleString('id-ID') %></span>
+                                </div>
+                                <div class="product-stock">
+                                    <span class="stock-label">Stock:</span>
+                                    <span class="stock-value <%= product.jumlah_stock < 20 ? 'low' : '' %>">
+                                        <%= product.jumlah_stock %> pcs
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

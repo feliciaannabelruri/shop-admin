@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Admin Toko Furniture</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>🏪 Toko Furniture</h2>
+            </div>
+            <nav class="menu">
+                <a href="/" class="menu-item active">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="/products" class="menu-item">
+                    <span>📦</span> Produk
+                </a>
+                <a href="/purchases" class="menu-item">
+                    <span>🛒</span> Pembelian
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1>Dashboard</h1>
+                <p class="subtitle">Selamat datang di Admin Toko Furniture</p>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">📦</div>
+                    <div class="stat-info">
+                        <h3><%= totalProducts %></h3>
+                        <p>Total Produk</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">🛒</div>
+                    <div class="stat-info">
+                        <h3><%= totalPurchases %></h3>
+                        <p>Total Pembelian</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">📊</div>
+                    <div class="stat-info">
+                        <h3><%= totalStock %></h3>
+                        <p>Total Stock</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">💰</div>
+                    <div class="stat-info">
+                        <h3>Rp <%= totalRevenue.toLocaleString('id-ID') %></h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Section -->
+            <div class="content-grid">
+                <!-- Recent Purchases -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Pembelian Terbaru</h2>
+                        <a href="/purchases" class="btn-link">Lihat Semua →</a>
+                    </div>
+                    <div class="table-container">
+                        <% if (recentPurchases.length > 0) { %>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Produk</th>
+                                        <th>Pembeli</th>
+                                        <th>Jumlah</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% recentPurchases.forEach(purchase => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="product-cell">
+                                                    <img src="/assets/<%= purchase.gambar %>" alt="<%= purchase.nama_produk %>" class="product-thumb">
+                                                    <span><%= purchase.nama_produk %></span>
+                                                </div>
+                                            </td>
+                                            <td><%= purchase.nama_pembeli %></td>
+                                            <td><%= purchase.jumlah %> pcs</td>
+                                            <td>Rp <%= purchase.total_harga.toLocaleString('id-ID') %></td>
+                                            <td>
+                                                <% if (purchase.status === 'completed') { %>
+                                                    <span class="badge success">Selesai</span>
+                                                <% } else if (purchase.status === 'pending') { %>
+                                                    <span class="badge warning">Pending</span>
+                                                <% } else { %>
+                                                    <span class="badge danger">Dibatalkan</span>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        <% } else { %>
+                            <p class="empty-state">Belum ada pembelian</p>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Low Stock Products -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Stock Rendah</h2>
+                        <a href="/products" class="btn-link">Lihat Semua →</a>
+                    </div>
+                    <div class="low-stock-list">
+                        <% if (lowStock.length > 0) { %>
+                            <% lowStock.forEach(product => { %>
+                                <div class="low-stock-item">
+                                    <img src="/assets/<%= product.gambar %>" alt="<%= product.nama_produk %>">
+                                    <div class="low-stock-info">
+                                        <h4><%= product.nama_produk %></h4>
+                                        <p class="stock-warning">Stock: <%= product.jumlah_stock %> pcs</p>
+                                    </div>
+                                    <span class="badge danger">Low</span>
+                                </div>
+                            <% }); %>
+                        <% } else { %>
+                            <p class="empty-state">Semua stock aman!</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

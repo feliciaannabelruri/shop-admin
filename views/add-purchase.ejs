@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Pembelian - Admin Toko Furniture</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>XIONCO</h2>
+            </div>
+            <nav class="menu">
+                <a href="/" class="menu-item">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="/products" class="menu-item">
+                    <span>📦</span> Produk
+                </a>
+                <a href="/purchases" class="menu-item active">
+                    <span>🛒</span> Pembelian
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1>Tambah Pembelian Baru</h1>
+                    <p class="subtitle">Buat transaksi pembelian baru</p>
+                </div>
+                <a href="/purchases" class="btn btn-secondary">← Kembali</a>
+            </header>
+
+            <!-- Form Card -->
+            <div class="card" style="max-width: 800px;">
+                <% if (error) { %>
+                    <div class="alert alert-danger">
+                        <%= error %>
+                    </div>
+                <% } %>
+
+                <form method="POST" action="/purchases" class="form">
+                    <div class="form-group">
+                        <label for="produk_id">Pilih Produk *</label>
+                        <select name="produk_id" id="produk_id" class="form-control" required onchange="updateProductInfo()">
+                            <option value="">-- Pilih Produk --</option>
+                            <% products.forEach(product => { %>
+                                <option 
+                                    value="<%= product.id %>" 
+                                    data-price="<%= product.harga %>" 
+                                    data-stock="<%= product.jumlah_stock %>"
+                                >
+                                    <%= product.nama_produk %> - Stock: <%= product.jumlah_stock %> pcs
+                                </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jumlah">Jumlah *</label>
+                            <input 
+                                type="number" 
+                                name="jumlah" 
+                                id="jumlah" 
+                                class="form-control" 
+                                min="1" 
+                                required
+                                onchange="calculateTotal()"
+                            >
+                            <small id="stock-info" class="form-text"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Total Harga</label>
+                            <input 
+                                type="text" 
+                                id="total_display" 
+                                class="form-control" 
+                                readonly
+                                placeholder="Rp 0"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nama_pembeli">Nama Pembeli *</label>
+                        <input 
+                            type="text" 
+                            name="nama_pembeli" 
+                            id="nama_pembeli" 
+                            class="form-control" 
+                            required
+                            placeholder="Contoh: Budi Santoso"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email_pembeli">Email Pembeli</label>
+                        <input 
+                            type="email" 
+                            name="email_pembeli" 
+                            id="email_pembeli" 
+                            class="form-control"
+                            placeholder="Contoh: budi@email.com"
+                        >
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Simpan Pembelian</button>
+                        <a href="/purchases" class="btn btn-secondary">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function updateProductInfo() {
+            const select = document.getElementById('produk_id');
+            const selectedOption = select.options[select.selectedIndex];
+            const stock = selectedOption.getAttribute('data-stock');
+            const stockInfo = document.getElementById('stock-info');
+            const jumlahInput = document.getElementById('jumlah');
+            
+            if (stock) {
+                stockInfo.textContent = `Stock tersedia: ${stock} pcs`;
+                jumlahInput.max = stock;
+                jumlahInput.value = 1;
+                calculateTotal();
+            } else {
+                stockInfo.textContent = '';
+                jumlahInput.value = '';
+                document.getElementById('total_display').value = '';
+            }
+        }
+
+        function calculateTotal() {
+            const select = document.getElementById('produk_id');
+            const selectedOption = select.options[select.selectedIndex];
+            const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+            const quantity = parseInt(document.getElementById('jumlah').value) || 0;
+            const stock = parseInt(selectedOption.getAttribute('data-stock')) || 0;
+            
+            if (quantity > stock) {
+                alert('Jumlah melebihi stock yang tersedia!');
+                document.getElementById('jumlah').value = stock;
+                return;
+            }
+            
+            const total = price * quantity;
+            document.getElementById('total_display').value = 'Rp ' + total.toLocaleString('id-ID');
+        }
+    </script>
+</body>
+</html>
